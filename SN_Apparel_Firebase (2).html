@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SN Apparel — Baby Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     STEP 1: PASTE YOUR FIREBASE CONFIG HERE
+     Go to Firebase Console → Your Project → Project Settings
+     → Your Apps → Copy the firebaseConfig object values below
+     ============================================================ -->
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey:            "PASTE_YOUR_apiKey_HERE",
+    authDomain:        "PASTE_YOUR_authDomain_HERE",
+    projectId:         "PASTE_YOUR_projectId_HERE",
+    storageBucket:     "PASTE_YOUR_storageBucket_HERE",
+    messagingSenderId: "PASTE_YOUR_messagingSenderId_HERE",
+    appId:             "PASTE_YOUR_appId_HERE"
+  };
+</script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --pink:#FF6B9D;--pink-light:#FFD6E8;--pink-dark:#C94B7B;
+  --yellow:#FFD93D;--mint:#6BCFB5;--mint-light:#D6F5EE;
+  --purple:#A855F7;--purple-light:#EDE9FE;
+  --orange:#FF8C42;--orange-light:#FFE8D6;
+  --blue:#4EAEFF;--blue-light:#DCEEFF;
+  --red:#FF4757;--red-light:#FFE8EA;
+  --bg:#FFF5F9;--white:#fff;
+  --text:#2D1B33;--text-muted:#7A5C7A;
+  --shadow:0 4px 20px rgba(255,107,157,.18);
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{cursor:pointer}
+input,select,textarea{font-family:'Nunito',sans-serif}
+
+/* NAV */
+nav{background:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 16px rgba(255,107,157,.13);position:sticky;top:0;z-index:200;flex-wrap:wrap;gap:10px}
+.logo{font-family:'Fredoka One',cursive;font-size:26px;color:var(--pink);display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo span{background:var(--yellow);color:var(--text);padding:2px 10px;border-radius:20px;font-size:13px;font-weight:900}
+.nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-btn{background:none;border:none;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;
+  color:var(--text-muted);padding:6px 14px;border-radius:20px;transition:all .2s}
+.nav-btn:hover{background:var(--pink-light);color:var(--pink)}
+.cart-btn{background:var(--pink);color:white;border:none;padding:8px 18px;border-radius:24px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px;transition:all .2s}
+.cart-btn:hover{background:var(--pink-dark)}
+.cart-count{background:var(--yellow);color:var(--text);border-radius:50%;width:20px;height:20px;
+  font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.admin-btn{background:var(--purple);color:white;border:none;padding:8px 16px;border-radius:20px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;transition:all .2s}
+.admin-btn:hover{background:#7c3aed}
+
+/* SEARCH */
+.search-no-results{text-align:center;padding:48px 20px;color:var(--text-muted);grid-column:1/-1}
+.search-no-results .s-icon{font-size:52px;margin-bottom:12px}
+.search-highlight{background:var(--yellow);border-radius:4px;padding:0 2px}
+
+/* FIREBASE STATUS BAR */
+#fbStatus{background:var(--text);color:white;text-align:center;padding:8px;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+#fbStatus.connected{background:#0a7a5a}
+#fbStatus.error{background:var(--red)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#FFE8F4 0%,#FFF8CC 45%,#D6F5EE 100%);
+  padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden}
+.hero-deco{position:absolute;font-size:70px;opacity:.15;pointer-events:none}
+.hero h1{font-family:'Fredoka One',cursive;font-size:44px;color:var(--pink);line-height:1.1;margin-bottom:10px}
+.hero h1 span{color:var(--purple)}
+.hero p{font-size:16px;color:var(--text-muted);margin-bottom:22px;max-width:440px;margin-left:auto;margin-right:auto}
+.hero-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.badge{background:white;border-radius:24px;padding:6px 16px;font-size:12px;font-weight:800;
+  display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--pink);color:white;border:none;padding:13px 30px;border-radius:28px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;transition:all .2s}
+.btn-primary:hover{background:var(--pink-dark);transform:translateY(-2px)}
+.btn-secondary{background:white;color:var(--purple);border:2px solid var(--purple);padding:13px 28px;
+  border-radius:28px;font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;transition:all .2s}
+.btn-secondary:hover{background:var(--purple-light)}
+
+/* SALE BANNER */
+.sale-banner{background:linear-gradient(90deg,var(--pink),var(--purple),var(--orange));color:white;
+  text-align:center;padding:12px 20px;font-weight:800;font-size:15px}
+.sale-banner span{background:var(--yellow);color:var(--text);padding:2px 12px;border-radius:12px;font-size:13px;margin-left:8px}
+
+/* SECTIONS */
+.section{padding:32px 20px}
+.section-title{font-family:'Fredoka One',cursive;font-size:26px;color:var(--text);text-align:center;margin-bottom:6px}
+.section-sub{text-align:center;color:var(--text-muted);font-size:14px;margin-bottom:24px}
+
+/* SIZE CHART */
+.size-chart-wrap{max-width:680px;margin:0 auto;background:white;border-radius:20px;overflow:hidden;
+  box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.size-table{width:100%;border-collapse:collapse;font-size:13px}
+.size-table th{background:var(--pink);color:white;padding:12px 14px;text-align:left;font-weight:800}
+.size-table td{padding:10px 14px;border-bottom:1px solid #F5E8F0}
+.size-table tr:nth-child(even) td{background:#FFF5F9}
+.size-table tr:last-child td{border-bottom:none}
+
+/* CATEGORIES */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;max-width:700px;margin:0 auto}
+.cat-card{background:white;border-radius:20px;padding:20px 10px;text-align:center;cursor:pointer;
+  transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.06);border:2px solid transparent}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.cat-card.active{border-color:var(--pink);background:var(--pink-light)}
+.cat-icon{font-size:36px;margin-bottom:8px}
+.cat-name{font-weight:800;font-size:13px}
+.cat-count{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* PRODUCTS */
+.products-section{padding:16px 20px 36px;background:white}
+.filter-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.filter-btn{background:var(--bg);border:none;padding:7px 16px;border-radius:20px;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:var(--text-muted);transition:all .2s}
+.filter-btn.active,.filter-btn:hover{background:var(--pink);color:white}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:720px;margin:0 auto}
+.prod-card{background:white;border-radius:20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);
+  transition:all .25s;border:1.5px solid #F5E8F0;position:relative}
+.prod-card:hover{transform:translateY(-5px);box-shadow:0 8px 28px rgba(255,107,157,.2)}
+.prod-card.sold-out{opacity:.75}
+.prod-img{height:148px;display:flex;align-items:center;justify-content:center;font-size:58px;position:relative}
+.prod-badge-wrap{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px}
+.prod-badge{font-size:10px;font-weight:900;padding:3px 9px;border-radius:12px;display:inline-block;
+  background:var(--yellow);color:var(--text)}
+.prod-badge.sale{background:var(--red);color:white}
+.prod-badge.new{background:var(--mint);color:white}
+.prod-badge.popular{background:var(--purple);color:white}
+.prod-badge.soldout{background:#888;color:white}
+.prod-info{padding:12px}
+.prod-name{font-weight:900;font-size:13px;margin-bottom:2px}
+.prod-desc{font-size:11px;color:var(--text-muted);margin-bottom:7px;line-height:1.4}
+.prod-footer{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.prod-price{font-family:'Fredoka One',cursive;font-size:17px;color:var(--pink)}
+.prod-price .original{font-family:'Nunito',sans-serif;font-size:11px;text-decoration:line-through;
+  color:var(--text-muted);margin-left:4px}
+.add-btn{background:var(--pink);color:white;border:none;width:30px;height:30px;border-radius:50%;
+  font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;font-weight:700;flex-shrink:0}
+.add-btn:hover{background:var(--pink-dark);transform:scale(1.15)}
+.add-btn:disabled{background:#ccc;cursor:not-allowed;transform:none}
+.stars{font-size:11px;color:var(--yellow);margin-bottom:4px}
+.stock-bar-wrap{margin-top:4px}
+.stock-label{font-size:10px;color:var(--text-muted);margin-bottom:3px;display:flex;justify-content:space-between}
+.stock-bar{height:4px;background:#F5E8F0;border-radius:4px;overflow:hidden}
+.stock-fill{height:100%;border-radius:4px;transition:width .4s}
+
+/* LOADING SKELETON */
+.skeleton{background:linear-gradient(90deg,#f0e0ea 25%,#fde8f0 50%,#f0e0ea 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:12px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* PAYMENT */
+.payment-section{padding:32px 20px;background:linear-gradient(135deg,#FFF5F9,#F5F0FF)}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:680px;margin:0 auto 24px}
+.pay-card{background:white;border-radius:20px;padding:18px 14px;text-align:center;
+  box-shadow:0 2px 12px rgba(0,0,0,.07);border:2px solid transparent;transition:all .2s}
+.pay-card:hover{border-color:var(--pink);transform:translateY(-3px)}
+.pay-logo{font-size:32px;margin-bottom:8px}
+.pay-name{font-weight:900;font-size:14px;margin-bottom:3px}
+.pay-desc{font-size:11px;color:var(--text-muted)}
+.pay-tag{display:inline-block;background:var(--mint-light);color:#0a7a5a;font-size:10px;
+  font-weight:800;padding:3px 10px;border-radius:12px;margin-top:6px}
+.order-guide{background:white;border-radius:20px;padding:22px;max-width:520px;margin:0 auto;
+  box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.order-step{display:flex;gap:12px;align-items:flex-start;font-size:13px;margin-bottom:10px}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;flex-shrink:0;font-size:12px;color:white}
+
+/* CONTACT */
+.contact-section{padding:32px 20px;background:white}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:700px;margin:0 auto}
+.contact-card{background:var(--bg);border-radius:20px;padding:24px;border:1.5px solid #F5E8F0}
+.contact-card h3{font-weight:900;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:14px}
+.form-group label{font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;
+  border:1.5px solid #F0D8E8;border-radius:12px;font-size:13px;background:white;outline:none;transition:border .2s}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--pink)}
+.form-group textarea{resize:vertical;min-height:80px}
+.submit-btn{width:100%;background:var(--pink);color:white;border:none;padding:12px;border-radius:16px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;transition:all .2s}
+.submit-btn:hover{background:var(--pink-dark)}
+.contact-info-item{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px}
+.ci-icon{font-size:22px;width:40px;height:40px;background:var(--pink-light);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* CART DRAWER */
+.overlay{display:none;position:fixed;inset:0;background:rgba(45,27,51,.45);z-index:300;
+  align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.drawer{background:white;width:100%;max-width:440px;border-radius:28px 28px 0 0;padding:24px;
+  max-height:82vh;overflow-y:auto}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.drawer-title{font-family:'Fredoka One',cursive;font-size:22px;color:var(--pink)}
+.close-btn{background:var(--bg);border:none;width:34px;height:34px;border-radius:50%;font-size:18px;
+  color:var(--text-muted);display:flex;align-items:center;justify-content:center}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F5E8F0}
+.ci-thumb{font-size:32px;background:var(--pink-light);width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-info{flex:1}
+.ci-name{font-weight:800;font-size:14px}
+.ci-price{font-size:13px;color:var(--pink);font-weight:700}
+.qty-ctrl{display:flex;align-items:center;gap:8px}
+.qty-btn{background:var(--pink-light);border:none;width:26px;height:26px;border-radius:50%;
+  font-weight:900;color:var(--pink);font-size:16px;display:flex;align-items:center;justify-content:center}
+.qty-n{font-weight:900;font-size:14px;min-width:20px;text-align:center}
+.cart-total-row{display:flex;justify-content:space-between;padding:14px 0 6px;font-size:18px;font-weight:900}
+.cart-total-row span:last-child{color:var(--pink);font-family:'Fredoka One',cursive}
+.checkout-btn{width:100%;background:var(--pink);color:white;border:none;padding:14px;border-radius:24px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;transition:all .2s;margin-top:8px}
+.checkout-btn:hover{background:var(--pink-dark)}
+.empty-cart{text-align:center;padding:32px;color:var(--text-muted)}
+
+/* ADMIN */
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(10,5,20,.75);z-index:400;
+  align-items:center;justify-content:center;padding:16px}
+.admin-overlay.open{display:flex}
+.admin-modal{background:white;border-radius:24px;width:100%;max-width:720px;max-height:92vh;
+  overflow-y:auto;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.admin-login{padding:48px 32px;text-align:center}
+.admin-login-icon{font-size:52px;margin-bottom:12px}
+.admin-login h2{font-family:'Fredoka One',cursive;font-size:24px;color:var(--purple);margin-bottom:6px}
+.admin-login p{font-size:13px;color:var(--text-muted);margin-bottom:24px}
+.pin-row{display:flex;gap:10px;max-width:320px;margin:0 auto 16px}
+.pin-row input{flex:1;padding:12px 16px;border:2px solid #F0D8E8;border-radius:14px;font-size:16px;
+  font-weight:700;outline:none;letter-spacing:4px;text-align:center;transition:border .2s}
+.pin-row input:focus{border-color:var(--purple)}
+.pin-row input.error{border-color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.login-btn{background:var(--purple);color:white;border:none;padding:12px 32px;border-radius:16px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;transition:all .2s;width:100%;max-width:320px}
+.login-btn:hover{background:#7c3aed}
+.login-attempts{font-size:12px;color:var(--red);margin-top:10px;min-height:18px}
+.lockout-msg{background:var(--red-light);border:1.5px solid var(--red);border-radius:12px;padding:12px 16px;
+  font-size:13px;color:var(--red);font-weight:700;margin-top:12px;max-width:320px;margin-left:auto;margin-right:auto;display:none}
+.admin-topbar{background:linear-gradient(135deg,var(--purple),#7c3aed);padding:18px 24px;
+  border-radius:24px 24px 0 0;display:flex;align-items:center;justify-content:space-between}
+.admin-topbar-title{font-family:'Fredoka One',cursive;font-size:20px;color:white;display:flex;align-items:center;gap:8px}
+.admin-topbar-right{display:flex;gap:8px;align-items:center}
+.logout-btn{background:rgba(255,255,255,.18);color:white;border:1.5px solid rgba(255,255,255,.35);
+  padding:7px 16px;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;transition:all .2s}
+.logout-btn:hover{background:rgba(255,255,255,.3)}
+.modal-close-btn{background:rgba(255,255,255,.15);color:white;border:none;width:32px;height:32px;
+  border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center}
+.admin-body{padding:24px}
+.admin-tabs{display:flex;gap:6px;margin-bottom:22px;background:var(--bg);padding:6px;border-radius:16px;flex-wrap:wrap}
+.tab-btn{background:transparent;border:none;padding:8px 16px;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-weight:800;font-size:13px;color:var(--text-muted);transition:all .2s;flex:1;min-width:70px}
+.tab-btn.active{background:white;color:var(--purple);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.admin-prod-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.admin-prod-item{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;align-items:center;
+  gap:12px;border:1.5px solid #F0D8E8;flex-wrap:wrap}
+.api-icon{font-size:26px;width:44px;height:44px;background:white;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;border:1px solid #F0D8E8}
+.api-info{flex:1;min-width:120px}
+.api-name{font-weight:900;font-size:13px}
+.api-meta{font-size:11px;color:var(--text-muted);margin-top:1px}
+.api-stock{font-size:12px;font-weight:800;margin-top:3px}
+.api-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.api-btn{border:none;padding:6px 12px;border-radius:10px;font-family:'Nunito',sans-serif;
+  font-weight:800;font-size:11px;transition:all .2s;cursor:pointer}
+.api-btn:hover{opacity:.85}
+.api-btn.edit{background:var(--blue-light);color:#185FA5}
+.api-btn.delete{background:var(--red-light);color:var(--red)}
+.api-btn.save-stock{background:var(--mint-light);color:#0a7a5a}
+.stock-input{width:58px;padding:5px 8px;border:1.5px solid #F0D8E8;border-radius:8px;
+  font-size:13px;font-weight:700;text-align:center;font-family:'Nunito',sans-serif}
+.stock-input:focus{outline:none;border-color:var(--purple)}
+.add-form{background:var(--bg);border-radius:16px;padding:20px;border:1.5px solid #F0D8E8}
+.add-form-title{font-weight:900;font-size:16px;color:var(--purple);margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.a-label{font-size:11px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:5px;text-transform:uppercase}
+.a-input{width:100%;padding:10px 14px;border:1.5px solid #F0D8E8;border-radius:12px;font-size:13px;
+  background:white;outline:none;transition:border .2s;font-family:'Nunito',sans-serif}
+.a-input:focus{border-color:var(--purple)}
+.icon-preview-box{font-size:48px;text-align:center;padding:16px;background:white;border-radius:12px;
+  border:2px dashed #F0D8E8;margin-bottom:12px;min-height:80px;display:flex;align-items:center;justify-content:center}
+.form-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.save-btn{background:var(--purple);color:white;border:none;padding:12px 28px;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;transition:all .2s}
+.save-btn:hover{background:#7c3aed}
+.cancel-edit-btn{background:white;color:var(--text-muted);border:1.5px solid #E0D0E8;padding:12px 22px;
+  border-radius:14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;transition:all .2s}
+.cancel-edit-btn:hover{color:var(--red);border-color:var(--red)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg);border-radius:14px;padding:16px;text-align:center;border:1.5px solid #F0D8E8}
+.stat-num{font-family:'Fredoka One',cursive;font-size:28px;color:var(--pink)}
+.stat-label{font-size:12px;color:var(--text-muted);font-weight:700}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--text);color:white;padding:12px 26px;border-radius:24px;font-weight:800;
+  font-size:14px;z-index:999;transition:transform .3s;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* FOOTER */
+footer{background:var(--text);color:white;padding:32px 24px;text-align:center}
+.footer-logo{font-family:'Fredoka One',cursive;font-size:26px;color:var(--pink);margin-bottom:6px}
+.footer-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.footer-links a{font-size:13px;color:#b094b0;font-weight:700;cursor:pointer}
+.footer-contact{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.fc{background:rgba(255,255,255,.08);padding:7px 16px;border-radius:20px;font-size:12px;font-weight:700}
+
+@media(max-width:480px){
+  .hero h1{font-size:30px}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .admin-modal{padding:0}
+}
+</style>
+</head>
+<body>
+
+<!-- FIREBASE STATUS -->
+<div id="fbStatus">⏳ Connecting to database...</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="scrollSec('hero')">👶 SN Apparel <span>Baby Shop</span></div>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="scrollSec('hero')">Home</button>
+    <button class="nav-btn" onclick="scrollSec('shop')">Shop</button>
+    <button class="nav-btn" onclick="scrollSec('size-chart')">Size Chart</button>
+    <button class="nav-btn" onclick="scrollSec('payment')">Payment</button>
+    <button class="nav-btn" onclick="scrollSec('contact')">Contact</button>
+    <!-- Admin button is HIDDEN — access via secret: press Ctrl+Shift+A -->
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<!-- SEARCH BAR -->
+<div id="searchBar" style="background:white;padding:12px 24px;border-bottom:1.5px solid #F5E8F0;display:flex;align-items:center;justify-content:center;">
+  <div style="display:flex;align-items:center;background:var(--bg);border:1.5px solid #F0D8E8;border-radius:28px;padding:8px 18px;width:100%;max-width:500px;gap:10px;transition:border .2s" id="searchWrap">
+    <span style="font-size:16px">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search baby suits, frocks, gift sets..."
+      style="border:none;background:transparent;outline:none;font-size:14px;font-family:'Nunito',sans-serif;font-weight:600;color:var(--text);width:100%"
+      oninput="doSearch(this.value)"
+      onfocus="document.getElementById('searchWrap').style.borderColor='var(--pink)'"
+      onblur="document.getElementById('searchWrap').style.borderColor='#F0D8E8'">
+    <button onclick="clearSearch()" id="searchClearBtn"
+      style="display:none;background:none;border:none;font-size:16px;color:var(--text-muted);padding:0;line-height:1">✕</button>
+  </div>
+</div>
+
+<!-- SALE BANNER -->
+<div class="sale-banner">🎉 Grand Opening Sale! 20% OFF on all frocks <span>Code: SNAOPENING</span></div>
+
+<!-- HERO -->
+<div id="hero" class="hero">
+  <div class="hero-deco" style="top:-10px;left:10px">🌸</div>
+  <div class="hero-deco" style="bottom:0;right:20px">⭐</div>
+  <div class="hero-deco" style="top:20px;right:60px">🎀</div>
+  <h1>Adorable Baby <span>Outfits</span><br>Just for Your Little One 💕</h1>
+  <p>Premium baby suits, frocks & gift sets — soft fabrics, bright colors, sweetest styles!</p>
+  <div class="hero-badges">
+    <div class="badge">✨ Premium Quality</div>
+    <div class="badge">🚚 Pakistan-wide Delivery</div>
+    <div class="badge">💖 500+ Happy Mamas</div>
+    <div class="badge">🔄 Easy Returns</div>
+  </div>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollSec('shop')">Shop Now 🛍️</button>
+    <button class="btn-secondary" onclick="scrollSec('size-chart')">Size Guide 📏</button>
+  </div>
+</div>
+
+<!-- SIZE CHART -->
+<div id="size-chart" class="section" style="background:var(--bg)">
+  <div class="section-title">Baby Size Chart 📏</div>
+  <div class="section-sub">Find the perfect fit for your little one</div>
+  <div class="size-chart-wrap">
+    <table class="size-table">
+      <thead><tr><th>Size</th><th>Age</th><th>Weight</th><th>Height</th><th>Chest</th></tr></thead>
+      <tbody>
+        <tr><td><strong>NB</strong></td><td>0–1 month</td><td>Up to 5 kg</td><td>Up to 54 cm</td><td>36 cm</td></tr>
+        <tr><td><strong>0–3M</strong></td><td>0–3 months</td><td>5–7 kg</td><td>54–61 cm</td><td>38 cm</td></tr>
+        <tr><td><strong>3–6M</strong></td><td>3–6 months</td><td>7–9 kg</td><td>61–67 cm</td><td>40 cm</td></tr>
+        <tr><td><strong>6–12M</strong></td><td>6–12 months</td><td>9–11 kg</td><td>67–76 cm</td><td>44 cm</td></tr>
+        <tr><td><strong>12–18M</strong></td><td>12–18 months</td><td>11–13 kg</td><td>76–82 cm</td><td>47 cm</td></tr>
+        <tr><td><strong>1–2Y</strong></td><td>1–2 years</td><td>13–15 kg</td><td>82–92 cm</td><td>50 cm</td></tr>
+        <tr><td><strong>2–3Y</strong></td><td>2–3 years</td><td>15–17 kg</td><td>92–100 cm</td><td>53 cm</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px">💡 Tip: When in doubt, size up!</p>
+</div>
+
+<!-- CATEGORIES -->
+<div class="section" style="background:white">
+  <div class="section-title">Shop by Category 🎀</div>
+  <div class="section-sub">Find the perfect outfit for every occasion</div>
+  <div class="cat-grid">
+    <div class="cat-card active" onclick="filterCat('all',this)">
+      <div class="cat-icon">👶</div><div class="cat-name">All Items</div>
+      <div class="cat-count" id="count-all">0 items</div>
+    </div>
+    <div class="cat-card" onclick="filterCat('suit',this)">
+      <div class="cat-icon">🧥</div><div class="cat-name">Baby Suits</div>
+      <div class="cat-count" id="count-suit">0 items</div>
+    </div>
+    <div class="cat-card" onclick="filterCat('frock',this)">
+      <div class="cat-icon">👗</div><div class="cat-name">Baby Frocks</div>
+      <div class="cat-count" id="count-frock">0 items</div>
+    </div>
+    <div class="cat-card" onclick="filterCat('set',this)">
+      <div class="cat-icon">🎁</div><div class="cat-name">Gift Sets</div>
+      <div class="cat-count" id="count-set">0 items</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="shop" class="products-section">
+  <div class="section-title" style="padding-top:8px">Our Collection ✨</div>
+  <div class="section-sub">Handpicked with love for your precious baby</div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterAge('all',this)">All Ages</button>
+    <button class="filter-btn" onclick="filterAge('0-6',this)">0–6 months</button>
+    <button class="filter-btn" onclick="filterAge('6-12',this)">6–12 months</button>
+    <button class="filter-btn" onclick="filterAge('1-2',this)">1–2 years</button>
+    <button class="filter-btn" onclick="filterAge('2-3',this)">2–3 years</button>
+  </div>
+  <div class="prod-grid" id="prodGrid">
+    <!-- loading skeletons -->
+    <div style="height:260px" class="skeleton"></div>
+    <div style="height:260px" class="skeleton"></div>
+    <div style="height:260px" class="skeleton"></div>
+    <div style="height:260px" class="skeleton"></div>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div id="payment" class="payment-section">
+  <div class="section-title">Easy Payment Methods 💳</div>
+  <div class="section-sub">Choose your favourite way to pay!</div>
+  <div class="pay-grid">
+    <div class="pay-card"><div class="pay-logo">📱</div><div class="pay-name">JazzCash</div>
+      <div class="pay-desc">Send to our JazzCash number instantly</div><div class="pay-tag">✓ Instant</div></div>
+    <div class="pay-card"><div class="pay-logo">💚</div><div class="pay-name">EasyPaisa</div>
+      <div class="pay-desc">Pay via EasyPaisa mobile wallet</div><div class="pay-tag">✓ Instant</div></div>
+    <div class="pay-card"><div class="pay-logo">🏦</div><div class="pay-name">Bank Transfer</div>
+      <div class="pay-desc">Direct transfer to our bank account</div><div class="pay-tag">✓ All Banks</div></div>
+    <div class="pay-card"><div class="pay-logo">🚚</div><div class="pay-name">Cash on Delivery</div>
+      <div class="pay-desc">Pay when your order arrives!</div><div class="pay-tag">✓ Available</div></div>
+  </div>
+  <div class="order-guide">
+    <h3 style="font-weight:900;font-size:16px;margin-bottom:14px;text-align:center">📦 How to Order</h3>
+    <div class="order-step"><span class="step-num" style="background:var(--pink)">1</span><span>Add items to cart → Checkout</span></div>
+    <div class="order-step"><span class="step-num" style="background:var(--purple)">2</span><span>WhatsApp your order (auto-sent!)</span></div>
+    <div class="order-step"><span class="step-num" style="background:var(--mint)">3</span><span>We confirm & share payment details</span></div>
+    <div class="order-step"><span class="step-num" style="background:var(--orange)">4</span><span>Transfer payment & send screenshot</span></div>
+    <div class="order-step"><span class="step-num" style="background:var(--yellow);color:var(--text)">5</span><span>Receive your order in 2–4 days! 🎀</span></div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="contact-section">
+  <div class="section-title">Get in Touch 💌</div>
+  <div class="section-sub">We'd love to hear from you!</div>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h3>📋 Send an Order / Inquiry</h3>
+      <div class="form-group"><label>Your Name</label><input type="text" id="c_name" placeholder="e.g. Aisha Khan"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="c_phone" placeholder="+92 3XX XXXXXXX"></div>
+      <div class="form-group"><label>City / Area</label><input type="text" id="c_city" placeholder="e.g. Karachi, Lahore..."></div>
+      <div class="form-group"><label>Message / Order Details</label><textarea id="c_msg" placeholder="Tell us what you'd like to order..."></textarea></div>
+      <button class="submit-btn" onclick="sendWhatsApp()">Send via WhatsApp 📱</button>
+    </div>
+    <div class="contact-card">
+      <h3>📍 Contact Information</h3>
+      <div class="contact-info-item"><div class="ci-icon">📱</div><div><div style="font-weight:800;font-size:14px">WhatsApp</div><div style="font-size:13px;color:var(--text-muted)">+92 300 XXXXXXX</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon">📸</div><div><div style="font-weight:800;font-size:14px">Instagram</div><div style="font-size:13px;color:var(--text-muted)">@snapparel.pk</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon">📦</div><div><div style="font-weight:800;font-size:14px">Delivery</div><div style="font-size:13px;color:var(--text-muted)">Pakistan-wide via TCS / Leopards</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon">⏰</div><div><div style="font-weight:800;font-size:14px">Order Hours</div><div style="font-size:13px;color:var(--text-muted)">Mon–Sat: 9am – 9pm</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon">🔄</div><div><div style="font-weight:800;font-size:14px">Return Policy</div><div style="font-size:13px;color:var(--text-muted)">7-day easy returns on unused items</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon">💳</div><div><div style="font-weight:800;font-size:14px">Payments</div><div style="font-size:13px;color:var(--text-muted)">JazzCash, EasyPaisa, Bank, COD</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">👶 SN Apparel</div>
+  <p style="color:#b094b0;font-size:14px">Your #1 destination for adorable baby fashion in Pakistan 💕</p>
+  <div class="footer-links">
+    <a onclick="scrollSec('hero')">Home</a>
+    <a onclick="scrollSec('shop')">Shop</a>
+    <a onclick="scrollSec('size-chart')">Size Chart</a>
+    <a onclick="scrollSec('payment')">Payment</a>
+    <a onclick="scrollSec('contact')">Contact</a>
+  </div>
+  <div class="footer-contact">
+    <div class="fc">📱 WhatsApp Orders</div>
+    <div class="fc">🚚 Pakistan-wide Delivery</div>
+    <div class="fc">💖 Quality Guaranteed</div>
+    <div class="fc">🔄 7-Day Returns</div>
+  </div>
+  <p style="font-size:11px;margin-top:18px;color:#6b4a6b">© 2025 SN Apparel — Made with ❤️ for Baby Fashion</p>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">🛒 Your Cart</div>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div id="cartFooter"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-modal">
+    <!-- LOGIN -->
+    <div id="adminLoginScreen" class="admin-login">
+      <div class="admin-login-icon">🔐</div>
+      <h2>Admin Login</h2>
+      <p>This area is for shop owners only.</p>
+      <div class="pin-row">
+        <input type="password" id="adminPinInput" placeholder="Enter PIN"
+          maxlength="20" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="login-attempts" id="loginAttempts"></div>
+      <div class="lockout-msg" id="lockoutMsg">🔒 Too many wrong attempts. Wait <span id="lockTimer">30</span>s.</div>
+      <button class="login-btn" onclick="doLogin()">🔓 Login</button>
+      <div style="margin-top:16px">
+        <button onclick="closeAdmin()" style="background:none;border:none;color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif">✕ Close</button>
+      </div>
+    </div>
+    <!-- DASHBOARD -->
+    <div id="adminDashboard" style="display:none">
+      <div class="admin-topbar">
+        <div class="admin-topbar-title">⚙️ SN Apparel Admin
+          <span id="dbIndicator" style="font-size:11px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700">⏳ DB</span>
+        </div>
+        <div class="admin-topbar-right">
+          <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+          <button class="modal-close-btn" onclick="closeAdmin()">✕</button>
+        </div>
+      </div>
+      <div class="admin-body">
+        <div class="admin-tabs">
+          <button class="tab-btn active" id="tabBtn-stock" onclick="switchTab('stock')">📦 Stock</button>
+          <button class="tab-btn" id="tabBtn-add" onclick="switchTab('add')">➕ Add/Edit</button>
+          <button class="tab-btn" id="tabBtn-stats" onclick="switchTab('stats')">📊 Stats</button>
+          <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')">🔑 Settings</button>
+        </div>
+        <!-- STOCK TAB -->
+        <div class="tab-content active" id="tab-stock">
+          <div class="admin-prod-list" id="adminProdList"></div>
+        </div>
+        <!-- ADD/EDIT TAB -->
+        <div class="tab-content" id="tab-add">
+          <div class="add-form">
+            <div class="add-form-title" id="addFormTitle">➕ Add New Product</div>
+            <div class="icon-preview-box" id="iconPreview">👶</div>
+            <div style="margin-bottom:14px">
+              <label class="a-label">Product Icon (emoji)</label>
+              <input class="a-input" type="text" id="f_icon" placeholder="e.g. 👗" maxlength="8"
+                oninput="document.getElementById('iconPreview').textContent=this.value.trim()||'👶'">
+            </div>
+            <div class="form-row">
+              <div><label class="a-label">Product Name *</label>
+                <input class="a-input" type="text" id="f_name" placeholder="e.g. Pink Ruffle Frock"></div>
+              <div><label class="a-label">Category</label>
+                <select class="a-input" id="f_cat">
+                  <option value="frock">Baby Frock</option>
+                  <option value="suit">Baby Suit</option>
+                  <option value="set">Gift Set</option>
+                </select></div>
+            </div>
+            <div style="margin-bottom:14px">
+              <label class="a-label">Description</label>
+              <input class="a-input" type="text" id="f_desc" placeholder="Short description...">
+            </div>
+            <div class="form-row-3">
+              <div><label class="a-label">Price (Rs) *</label>
+                <input class="a-input" type="number" id="f_price" placeholder="850" min="0"></div>
+              <div><label class="a-label">Original Price</label>
+                <input class="a-input" type="number" id="f_oprice" placeholder="Optional" min="0"></div>
+              <div><label class="a-label">Stock Qty *</label>
+                <input class="a-input" type="number" id="f_stock" placeholder="10" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div><label class="a-label">Age Group</label>
+                <select class="a-input" id="f_age">
+                  <option value="0-6">0–6 months</option>
+                  <option value="6-12">6–12 months</option>
+                  <option value="1-2">1–2 years</option>
+                  <option value="2-3">2–3 years</option>
+                </select></div>
+              <div><label class="a-label">Badge</label>
+                <select class="a-input" id="f_badge">
+                  <option value="">None</option>
+                  <option value="New">New</option>
+                  <option value="Popular">Popular</option>
+                  <option value="Sale">Sale</option>
+                </select></div>
+            </div>
+            <input type="hidden" id="f_editId" value="">
+            <div class="form-actions">
+              <button class="save-btn" onclick="saveProduct()">💾 Save Product</button>
+              <button class="cancel-edit-btn" onclick="cancelEdit()">✕ Cancel</button>
+            </div>
+          </div>
+        </div>
+        <!-- STATS TAB -->
+        <div class="tab-content" id="tab-stats">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div id="statsTable"></div>
+        </div>
+        <!-- SETTINGS TAB -->
+        <div class="tab-content" id="tab-settings">
+          <div class="add-form">
+            <div class="add-form-title">🔑 Change Admin PIN</div>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Choose a secure PIN only you know.</p>
+            <div style="margin-bottom:14px"><label class="a-label">Current PIN</label>
+              <input class="a-input" type="password" id="cp_current" placeholder="Current PIN"></div>
+            <div style="margin-bottom:14px"><label class="a-label">New PIN</label>
+              <input class="a-input" type="password" id="cp_new" placeholder="New PIN (min 4 chars)"></div>
+            <div style="margin-bottom:4px"><label class="a-label">Confirm New PIN</label>
+              <input class="a-input" type="password" id="cp_confirm" placeholder="Re-enter new PIN"></div>
+            <div id="pinChangeMsg" style="min-height:20px;font-size:13px;font-weight:700;margin-top:10px"></div>
+            <div class="form-actions">
+              <button class="save-btn" onclick="changePIN()">🔐 Update PIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== FIREBASE SDK ===================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot,
+         setDoc, updateDoc, deleteDoc, runTransaction,
+         getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ─── INIT FIREBASE ───────────────────────────────────────
+let db, fbReady = false;
+const fbBar = document.getElementById('fbStatus');
+const dbInd = document.getElementById('dbIndicator');
+
+try {
+  const app = initializeApp(FIREBASE_CONFIG);
+  db = getFirestore(app);
+  fbReady = true;
+  fbBar.textContent = '✅ Connected to live database — stock updates in real time!';
+  fbBar.className = 'connected';
+  if(dbInd){ dbInd.textContent='✅ DB Live'; dbInd.style.background='rgba(107,207,181,.35)'; }
+} catch(e) {
+  fbBar.textContent = '⚠️ Database not configured — running in demo mode (data will reset on refresh)';
+  fbBar.className = 'error';
+  console.warn('Firebase init failed:', e.message);
+  loadDemoProducts();
+}
+
+// ─── DATA ────────────────────────────────────────────────
+let products = [];
+let nextId   = 1;
+let cart     = {};
+let activeCat  = 'all';
+let activeAge  = 'all';
+let searchQuery= '';
+let ADMIN_PIN  = localStorage.getItem('sn_admin_pin') || '1234';
+
+// ─── SECRET ADMIN ACCESS (hidden from customers) ──────────
+// Desktop: press Ctrl + Shift + A
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey && e.shiftKey && e.key === 'A') { e.preventDefault(); openAdmin(); }
+});
+// Mobile: tap the shop logo 5 times quickly
+let _logoTaps = 0, _logoTimer = null;
+document.querySelector('.logo').addEventListener('click', () => {
+  _logoTaps++;
+  clearTimeout(_logoTimer);
+  if(_logoTaps >= 5) { _logoTaps = 0; openAdmin(); return; }
+  _logoTimer = setTimeout(() => _logoTaps = 0, 1500);
+});
+
+// ─── SEED DEFAULT PRODUCTS (first run only) ──────────────
+const DEFAULT_PRODUCTS = [
+  {id:'p1',name:"Floral Sunshine Frock",desc:"Bright floral print, soft cotton",price:850,oprice:1050,icon:"👗",cat:"frock",age:"6-12",badge:"New",stock:12,maxStock:12},
+  {id:'p2',name:"Royal Blue Suit",desc:"Smart 3-piece suit for boys",price:1200,oprice:0,icon:"🧥",cat:"suit",age:"1-2",badge:"Popular",stock:8,maxStock:8},
+  {id:'p3',name:"Pink Ruffle Frock",desc:"Adorable ruffle design, baby pink",price:950,oprice:0,icon:"🎀",cat:"frock",age:"0-6",badge:"",stock:15,maxStock:15},
+  {id:'p4',name:"Dino Party Suit",desc:"Fun dinosaur print, full set",price:1100,oprice:0,icon:"🦕",cat:"suit",age:"1-2",badge:"",stock:6,maxStock:6},
+  {id:'p5',name:"Butterfly Frock",desc:"Beautiful butterfly embroidery",price:1350,oprice:1700,icon:"🦋",cat:"frock",age:"6-12",badge:"Sale",stock:5,maxStock:10},
+  {id:'p6',name:"Newborn Gift Set",desc:"3-piece set, perfect for gifting",price:1800,oprice:0,icon:"🎁",cat:"set",age:"0-6",badge:"",stock:4,maxStock:4},
+  {id:'p7',name:"Star Printed Romper",desc:"Comfy star print, unisex",price:750,oprice:0,icon:"⭐",cat:"suit",age:"0-6",badge:"",stock:0,maxStock:10},
+  {id:'p8',name:"Princess Frock",desc:"Lace & ribbons, special occasions",price:1600,oprice:0,icon:"👸",cat:"frock",age:"1-2",badge:"Popular",stock:3,maxStock:8},
+  {id:'p9',name:"Bear Hooded Suit",desc:"Cozy bear hoodie set, super soft",price:990,oprice:0,icon:"🐻",cat:"suit",age:"6-12",badge:"New",stock:7,maxStock:7},
+  {id:'p10',name:"Rainbow Frock",desc:"Vibrant rainbow layers, girls",price:1150,oprice:0,icon:"🌈",cat:"frock",age:"1-2",badge:"",stock:9,maxStock:9},
+];
+
+async function initFirestore() {
+  if(!fbReady) return;
+  try {
+    const snap = await getDocs(collection(db, 'products'));
+    if(snap.empty) {
+      // First run — seed default products
+      for(const p of DEFAULT_PRODUCTS) {
+        await setDoc(doc(db,'products',p.id), p);
+      }
+    }
+    // Real-time listener — updates UI for ALL users instantly
+    onSnapshot(collection(db,'products'), (snapshot) => {
+      products = [];
+      snapshot.forEach(d => products.push({ ...d.data(), id: d.id }));
+      products.sort((a,b) => String(a.id).localeCompare(String(b.id)));
+      nextId = products.length + 1;
+      renderProducts();
+      if(adminLoggedIn) renderAdminStock();
+    });
+  } catch(e) {
+    console.error('Firestore error:', e);
+    fbBar.textContent = '⚠️ Database error — check your Firebase config & Firestore rules';
+    fbBar.className = 'error';
+    loadDemoProducts();
+  }
+}
+
+function loadDemoProducts() {
+  products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  nextId = products.length + 1;
+  renderProducts();
+}
+
+initFirestore();
+
+// ─── HELPERS ─────────────────────────────────────────────
+window.scrollSec = id => {
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+};
+window.showToast = msg => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+};
+function stockColor(pct){ return pct>50?'#6BCFB5':pct>20?'#FFD93D':'#FF4757'; }
+
+// ─── PRODUCT RENDERING ───────────────────────────────────
+window.renderProducts = () => {
+  const grid = document.getElementById('prodGrid');
+  const q = searchQuery.trim().toLowerCase();
+  const list = products.filter(p =>
+    (activeCat==='all'||p.cat===activeCat) &&
+    (activeAge==='all'||p.age===activeAge) &&
+    (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+  );
+
+  if(!list.length){
+    grid.innerHTML = q
+      ? `<div class="search-no-results"><div class="s-icon">🔍</div>
+          <div style="font-weight:800;font-size:16px;margin-bottom:6px">No results for "${searchQuery}"</div>
+          <div style="font-size:13px">Try searching for "frock", "suit", or "gift set"</div>
+          <button onclick="clearSearch()" style="margin-top:14px;background:var(--pink);color:white;border:none;
+            padding:9px 22px;border-radius:20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px">
+            Clear Search ✕</button></div>`
+      : '<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:14px;grid-column:1/-1">No products in this category yet 🌸</div>';
+    updateCounts(); return;
+  }
+
+  function highlight(text) {
+    if(!q) return text;
+    const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return text.replace(re, '<mark class="search-highlight">$1</mark>');
+  }
+
+  grid.innerHTML = list.map(p => {
+    const soldOut = p.stock <= 0;
+    const pct = p.maxStock>0 ? Math.round((p.stock/p.maxStock)*100) : 0;
+    const inCart = cart[p.id]||0;
+    const canAdd = !soldOut && inCart < p.stock;
+    let badgeHTML = soldOut
+      ? '<span class="prod-badge soldout">Sold Out</span>'
+      : p.badge ? `<span class="prod-badge ${p.badge.toLowerCase()}">${p.badge}</span>` : '';
+    const imgBg = p.cat==='frock'?'#FFE8F4':p.cat==='suit'?'#EDE9FE':'#D6F5EE';
+    return `<div class="prod-card${soldOut?' sold-out':''}">
+      <div class="prod-img" style="background:${imgBg}">
+        <div class="prod-badge-wrap">${badgeHTML}</div>${p.icon}
+      </div>
+      <div class="prod-info">
+        <div class="stars">★★★★★</div>
+        <div class="prod-name">${highlight(p.name)}</div>
+        <div class="prod-desc">${highlight(p.desc)}</div>
+        <div class="prod-footer">
+          <div class="prod-price">Rs ${p.price.toLocaleString()}
+            ${p.oprice?`<span class="original">Rs ${p.oprice.toLocaleString()}</span>`:''}
+          </div>
+          <button class="add-btn" onclick="addToCart('${p.id}')" ${!canAdd?'disabled':''}>${soldOut?'✕':'+'}</button>
+        </div>
+        <div class="stock-bar-wrap">
+          <div class="stock-label">
+            <span>${soldOut?'<span style="color:var(--red);font-weight:800">Sold Out</span>':
+              p.stock<=3?`<span style="color:var(--red)">Only ${p.stock} left!</span>`:
+              p.stock+' in stock'}</span>
+            <span>${soldOut?'':pct+'%'}</span>
+          </div>
+          <div class="stock-bar"><div class="stock-fill" style="width:${pct}%;background:${stockColor(pct)}"></div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateCounts();
+};
+
+// ─── SEARCH FUNCTIONS ─────────────────────────────────────
+window.doSearch = val => {
+  searchQuery = val;
+  document.getElementById('searchClearBtn').style.display = val ? 'block' : 'none';
+  // Scroll to shop section if not already there
+  if(val) document.getElementById('shop').scrollIntoView({behavior:'smooth', block:'start'});
+  renderProducts();
+};
+window.clearSearch = () => {
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClearBtn').style.display = 'none';
+  renderProducts();
+};
+
+function updateCounts(){
+  document.getElementById('count-all').textContent  = products.length+' items';
+  document.getElementById('count-suit').textContent = products.filter(p=>p.cat==='suit').length+' items';
+  document.getElementById('count-frock').textContent= products.filter(p=>p.cat==='frock').length+' items';
+  document.getElementById('count-set').textContent  = products.filter(p=>p.cat==='set').length+' items';
+}
+
+window.filterCat = (cat,el) => {
+  activeCat=cat;
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); renderProducts();
+};
+window.filterAge = (age,el) => {
+  activeAge=age;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); renderProducts();
+};
+
+// ─── CART ─────────────────────────────────────────────────
+window.addToCart = id => {
+  const p = products.find(x=>x.id===id);
+  if(!p||p.stock<=0) return;
+  if((cart[id]||0)>=p.stock){ showToast('Only '+p.stock+' in stock! 😢'); return; }
+  cart[id] = (cart[id]||0)+1;
+  updateCartCount(); showToast('Added to cart! 🛒'); renderProducts();
+};
+function updateCartCount(){
+  document.getElementById('cartCount').textContent = Object.values(cart).reduce((a,b)=>a+b,0);
+}
+window.openCart  = () => { renderCartUI(); document.getElementById('cartOverlay').classList.add('open'); };
+window.closeCart = () => document.getElementById('cartOverlay').classList.remove('open');
+
+function renderCartUI(){
+  const keys = Object.keys(cart).filter(k=>cart[k]>0);
+  const items = document.getElementById('cartItems');
+  const footer= document.getElementById('cartFooter');
+  if(!keys.length){
+    items.innerHTML='<div class="empty-cart"><div style="font-size:52px;margin-bottom:10px">🛒</div><p>Your cart is empty!</p><p style="margin-top:6px;font-size:13px">Add some cute outfits 💕</p></div>';
+    footer.innerHTML=''; return;
+  }
+  let total=0;
+  items.innerHTML = keys.map(id=>{
+    const p=products.find(x=>x.id==id);
+    if(!p) return '';
+    total+=p.price*cart[id];
+    return `<div class="cart-item">
+      <div class="ci-thumb">${p.icon}</div>
+      <div class="ci-info"><div class="ci-name">${p.name}</div><div class="ci-price">Rs ${p.price.toLocaleString()} each</div></div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty('${p.id}',-1)">−</button>
+        <span class="qty-n">${cart[id]}</span>
+        <button class="qty-btn" onclick="changeQty('${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  footer.innerHTML=`<div class="cart-total-row"><span>Total:</span><span>Rs ${total.toLocaleString()}</span></div>
+    <button class="checkout-btn" onclick="checkout()">Checkout via WhatsApp 📱</button>`;
+}
+
+window.changeQty = (id,d) => {
+  const p=products.find(x=>x.id===id);
+  const next=(cart[id]||0)+d;
+  if(next<=0){ delete cart[id]; }
+  else if(next>p.stock){ showToast('Only '+p.stock+' in stock!'); return; }
+  else { cart[id]=next; }
+  updateCartCount(); renderCartUI();
+};
+
+window.checkout = async () => {
+  const keys = Object.keys(cart).filter(k=>cart[k]>0);
+  if(!keys.length) return;
+
+  if(fbReady){
+    // ── Use Firestore TRANSACTION for safe concurrent stock reduction ──
+    try {
+      await runTransaction(db, async (tx) => {
+        // Read all docs first
+        const refs = keys.map(id => doc(db,'products',id));
+        const snaps = await Promise.all(refs.map(r=>tx.get(r)));
+        // Check stock
+        for(let i=0;i<snaps.length;i++){
+          const data = snaps[i].data();
+          const qty  = cart[keys[i]];
+          if(data.stock < qty) throw new Error(`Not enough stock for ${data.name}`);
+        }
+        // Deduct stock
+        for(let i=0;i<snaps.length;i++){
+          const data = snaps[i].data();
+          const qty  = cart[keys[i]];
+          tx.update(refs[i], { stock: data.stock - qty });
+        }
+      });
+    } catch(e){
+      showToast('⚠️ '+e.message+' Please refresh.');
+      return;
+    }
+  } else {
+    // Demo mode — deduct locally
+    keys.forEach(id=>{
+      const p=products.find(x=>x.id==id);
+      if(p) p.stock=Math.max(0,p.stock-cart[id]);
+    });
+    renderProducts();
+  }
+
+  const lines = keys.map(id=>{
+    const p=products.find(x=>x.id==id);
+    return `${p.name} x${cart[id]} = Rs ${(p.price*cart[id]).toLocaleString()}`;
+  }).join('%0A');
+  const total = keys.reduce((a,id)=>{const p=products.find(x=>x.id==id);return a+p.price*cart[id];},0);
+  const msg = `Assalamualaikum SN Apparel!%0A%0AI want to place an order:%0A${lines}%0A%0ATotal: Rs ${total.toLocaleString()}%0A%0APlease share payment details. JazakAllah!`;
+  cart={}; updateCartCount(); closeCart();
+  window.open(`https://wa.me/923000000000?text=${msg}`,'_blank');
+  showToast('Order sent! Check WhatsApp 📱');
+};
+
+// ─── CONTACT ──────────────────────────────────────────────
+window.sendWhatsApp = () => {
+  const name  = document.getElementById('c_name').value.trim();
+  const phone = document.getElementById('c_phone').value.trim();
+  const city  = document.getElementById('c_city').value.trim();
+  const msg   = document.getElementById('c_msg').value.trim();
+  if(!name||!msg){ showToast('Please fill name & message 😊'); return; }
+  const text = `Assalamualaikum SN Apparel!%0AName: ${name}%0APhone: ${phone||'N/A'}%0ACity: ${city||'N/A'}%0A%0A${msg}`;
+  window.open(`https://wa.me/923000000000?text=${text}`,'_blank');
+};
+
+// ─── ADMIN SECURITY ───────────────────────────────────────
+let adminLoggedIn=false, loginFailCount=0, lockoutUntil=0, lockTimerInterval=null;
+
+window.openAdmin = () => {
+  document.getElementById('adminOverlay').classList.add('open');
+  adminLoggedIn ? showDashboard() : showLoginScreen();
+};
+window.closeAdmin = () => {
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.getElementById('adminPinInput').value='';
+};
+function showLoginScreen(){
+  document.getElementById('adminLoginScreen').style.display='';
+  document.getElementById('adminDashboard').style.display='none';
+  document.getElementById('adminPinInput').value='';
+  document.getElementById('loginAttempts').textContent='';
+  document.getElementById('lockoutMsg').style.display='none';
+  if(Date.now()<lockoutUntil) startLockTimer();
+}
+function showDashboard(){
+  document.getElementById('adminLoginScreen').style.display='none';
+  document.getElementById('adminDashboard').style.display='';
+  switchTab('stock');
+}
+window.doLogin = () => {
+  if(Date.now()<lockoutUntil){ showToast('Account locked. Please wait! 🔒'); return; }
+  const pin=document.getElementById('adminPinInput').value;
+  if(pin===ADMIN_PIN){
+    adminLoggedIn=true; loginFailCount=0; clearInterval(lockTimerInterval);
+    document.getElementById('adminPinInput').classList.remove('error');
+    showDashboard(); showToast('Welcome back! 👋');
+  } else {
+    loginFailCount++;
+    document.getElementById('adminPinInput').value='';
+    document.getElementById('adminPinInput').classList.add('error');
+    setTimeout(()=>document.getElementById('adminPinInput').classList.remove('error'),400);
+    if(loginFailCount>=5){
+      lockoutUntil=Date.now()+30000; loginFailCount=0;
+      document.getElementById('lockoutMsg').style.display='block';
+      document.getElementById('loginAttempts').textContent='';
+      startLockTimer(); showToast('Locked 30 seconds! 🔒');
+    } else {
+      const r=5-loginFailCount;
+      document.getElementById('loginAttempts').textContent=`❌ Wrong PIN. ${r} attempt${r===1?'':'s'} left.`;
+    }
+  }
+};
+function startLockTimer(){
+  clearInterval(lockTimerInterval);
+  const tick=()=>{
+    const left=Math.ceil((lockoutUntil-Date.now())/1000);
+    if(left<=0){ clearInterval(lockTimerInterval); document.getElementById('lockoutMsg').style.display='none'; document.getElementById('loginAttempts').textContent='You can try again.'; return; }
+    document.getElementById('lockTimer').textContent=left;
+  };
+  tick(); lockTimerInterval=setInterval(tick,500);
+}
+window.doLogout = () => { adminLoggedIn=false; closeAdmin(); showToast('Logged out 👋'); };
+
+// ─── ADMIN TABS ───────────────────────────────────────────
+window.switchTab = t => {
+  ['stock','add','stats','settings'].forEach(n=>{
+    document.getElementById('tabBtn-'+n)?.classList.toggle('active',n===t);
+    document.getElementById('tab-'+n)?.classList.toggle('active',n===t);
+  });
+  if(t==='stock') renderAdminStock();
+  if(t==='stats') renderStats();
+};
+
+// ─── ADMIN STOCK LIST ─────────────────────────────────────
+window.renderAdminStock = () => {
+  const list=document.getElementById('adminProdList');
+  if(!products.length){ list.innerHTML='<div style="text-align:center;padding:32px;color:var(--text-muted)">No products yet. Add one! 🌸</div>'; return; }
+  list.innerHTML=products.map(p=>{
+    const pct=p.maxStock>0?Math.round((p.stock/p.maxStock)*100):0;
+    const col=stockColor(pct);
+    const status=p.stock<=0?'🔴 Sold Out':p.stock<=3?'🟡 Low Stock':'🟢 In Stock';
+    return `<div class="admin-prod-item">
+      <div class="api-icon">${p.icon}</div>
+      <div class="api-info">
+        <div class="api-name">${p.name}</div>
+        <div class="api-meta">${p.cat} · Age ${p.age} · Rs ${p.price.toLocaleString()}</div>
+        <div class="api-stock" style="color:${col}">${status} · ${p.stock}/${p.maxStock} (${pct}%)</div>
+      </div>
+      <div class="api-actions">
+        <input class="stock-input" type="number" id="si_${p.id}" value="${p.stock}" min="0">
+        <button class="api-btn save-stock" onclick="updateStock('${p.id}')">💾 Set</button>
+        <button class="api-btn edit" onclick="editProduct('${p.id}')">✏️ Edit</button>
+        <button class="api-btn delete" onclick="deleteProduct('${p.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+window.updateStock = async id => {
+  const p=products.find(x=>x.id===id);
+  const v=parseInt(document.getElementById('si_'+id).value);
+  if(isNaN(v)||v<0){ showToast('Enter a valid number ⚠️'); return; }
+  if(fbReady){
+    await updateDoc(doc(db,'products',id),{ stock:v, maxStock: Math.max(p.maxStock,v) });
+  } else {
+    p.stock=v; if(v>p.maxStock)p.maxStock=v; renderProducts(); renderAdminStock();
+  }
+  showToast(`Stock set to ${v} ✅`);
+};
+
+window.deleteProduct = async id => {
+  const p=products.find(x=>x.id===id);
+  if(!p||!confirm(`Remove "${p.name}"?\nThis cannot be undone.`)) return;
+  if(fbReady){ await deleteDoc(doc(db,'products',id)); }
+  else { products=products.filter(x=>x.id!==id); renderProducts(); renderAdminStock(); renderStats(); }
+  if(cart[id]) delete cart[id];
+  updateCartCount();
+  showToast('Product removed 🗑️');
+};
+
+window.editProduct = id => {
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('f_editId').value=id;
+  document.getElementById('f_icon').value=p.icon;
+  document.getElementById('f_name').value=p.name;
+  document.getElementById('f_desc').value=p.desc;
+  document.getElementById('f_price').value=p.price;
+  document.getElementById('f_oprice').value=p.oprice||'';
+  document.getElementById('f_stock').value=p.stock;
+  document.getElementById('f_cat').value=p.cat;
+  document.getElementById('f_age').value=p.age;
+  document.getElementById('f_badge').value=p.badge||'';
+  document.getElementById('iconPreview').textContent=p.icon;
+  document.getElementById('addFormTitle').textContent='✏️ Edit: '+p.name;
+  switchTab('add');
+};
+
+window.cancelEdit = () => { clearProductForm(); switchTab('stock'); };
+
+function clearProductForm(){
+  ['f_editId','f_icon','f_name','f_desc','f_price','f_oprice','f_stock'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('f_cat').value='frock';
+  document.getElementById('f_age').value='0-6';
+  document.getElementById('f_badge').value='';
+  document.getElementById('iconPreview').textContent='👶';
+  document.getElementById('addFormTitle').textContent='➕ Add New Product';
+}
+
+window.saveProduct = async () => {
+  const icon  =document.getElementById('f_icon').value.trim()||'👶';
+  const name  =document.getElementById('f_name').value.trim();
+  const desc  =document.getElementById('f_desc').value.trim();
+  const price =parseInt(document.getElementById('f_price').value)||0;
+  const oprice=parseInt(document.getElementById('f_oprice').value)||0;
+  const stock =parseInt(document.getElementById('f_stock').value);
+  const cat   =document.getElementById('f_cat').value;
+  const age   =document.getElementById('f_age').value;
+  const badge =document.getElementById('f_badge').value;
+  const editId=document.getElementById('f_editId').value;
+  if(!name){ showToast('Product name required! ⚠️'); return; }
+  if(!price||price<=0){ showToast('Enter a valid price! ⚠️'); return; }
+  if(isNaN(stock)||stock<0){ showToast('Enter valid stock qty! ⚠️'); return; }
+
+  if(fbReady){
+    const existingP = products.find(x=>x.id===editId);
+    const newMaxStock = editId ? Math.max(existingP?.maxStock||0, stock) : stock;
+    const productData = {icon,name,desc,price,oprice,cat,age,badge,stock,maxStock:newMaxStock};
+    const docId = editId || ('p'+(Date.now()));
+    await setDoc(doc(db,'products',docId), productData, {merge:true});
+  } else {
+    if(editId){
+      const p=products.find(x=>x.id==editId);
+      Object.assign(p,{icon,name,desc,price,oprice,cat,age,badge,stock,maxStock:Math.max(p.maxStock,stock)});
+    } else {
+      products.push({id:'p'+nextId++,icon,name,desc,price,oprice,cat,age,badge,stock,maxStock:stock});
+    }
+    renderProducts(); renderAdminStock(); renderStats();
+  }
+  showToast(editId?'Product updated! ✅':'Product added! 🎉');
+  clearProductForm(); switchTab('stock');
+};
+
+// ─── STATS ────────────────────────────────────────────────
+window.renderStats = () => {
+  const total=products.length;
+  const inStock=products.filter(p=>p.stock>0).length;
+  const soldOut=products.filter(p=>p.stock<=0).length;
+  const lowStock=products.filter(p=>p.stock>0&&p.stock<=3).length;
+  const totalUnits=products.reduce((a,p)=>a+p.stock,0);
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total Products</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--mint)">${inStock}</div><div class="stat-label">In Stock</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--red)">${soldOut}</div><div class="stat-label">Sold Out</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${lowStock}</div><div class="stat-label">⚠️ Low Stock</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${totalUnits}</div><div class="stat-label">Total Units</div></div>`;
+  document.getElementById('statsTable').innerHTML=`
+    <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Full Inventory</div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:var(--purple);color:white">
+        <th style="padding:9px 10px;text-align:left">Product</th>
+        <th style="padding:9px 10px;text-align:right">Price</th>
+        <th style="padding:9px 10px;text-align:right">Stock</th>
+        <th style="padding:9px 10px;text-align:right">Status</th>
+      </tr></thead>
+      <tbody>${products.map((p,i)=>`
+        <tr style="background:${i%2===0?'white':'#FFF5F9'};border-bottom:1px solid #F5E8F0">
+          <td style="padding:9px 10px;font-weight:700">${p.icon} ${p.name}</td>
+          <td style="padding:9px 10px;text-align:right;color:var(--pink);font-weight:700">Rs ${p.price.toLocaleString()}</td>
+          <td style="padding:9px 10px;text-align:right;font-weight:700">${p.stock}/${p.maxStock}</td>
+          <td style="padding:9px 10px;text-align:right">
+            <span style="padding:3px 10px;border-radius:10px;font-size:11px;font-weight:800;
+              background:${p.stock<=0?'var(--red-light)':p.stock<=3?'var(--orange-light)':'var(--mint-light)'};
+              color:${p.stock<=0?'var(--red)':p.stock<=3?'var(--orange)':'#0a7a5a'}">
+              ${p.stock<=0?'Sold Out':p.stock<=3?'Low Stock':'In Stock'}
+            </span></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+};
+
+// ─── CHANGE PIN ───────────────────────────────────────────
+window.changePIN = () => {
+  const cur=document.getElementById('cp_current').value;
+  const nw =document.getElementById('cp_new').value;
+  const con=document.getElementById('cp_confirm').value;
+  const msg=document.getElementById('pinChangeMsg');
+  if(cur!==ADMIN_PIN){ msg.style.color='var(--red)'; msg.textContent='❌ Current PIN is incorrect.'; return; }
+  if(nw.length<4){ msg.style.color='var(--red)'; msg.textContent='❌ New PIN must be at least 4 characters.'; return; }
+  if(nw!==con){ msg.style.color='var(--red)'; msg.textContent='❌ New PINs do not match.'; return; }
+  ADMIN_PIN=nw; localStorage.setItem('sn_admin_pin',ADMIN_PIN);
+  ['cp_current','cp_new','cp_confirm'].forEach(id=>document.getElementById(id).value='');
+  msg.style.color='var(--mint)'; msg.textContent='✅ PIN changed successfully!';
+  showToast('PIN updated! 🔐');
+  setTimeout(()=>msg.textContent='',4000);
+};
+
+</script>
+</body>
+</html>
